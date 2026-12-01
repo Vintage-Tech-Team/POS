@@ -18,22 +18,25 @@ async function bootstrap() {
     }),
   );
 
-  // CORS - Allow multiple origins
+  // CORS - Allow multiple origins. CORS_ORIGIN may be a comma-separated list.
   const allowedOrigins = [
     'http://localhost:3000',
+    'https://pos-one-nu.vercel.app',
     'https://pos-frontend-eta-drab.vercel.app',
-    process.env.CORS_ORIGIN,
-  ].filter(Boolean);
+    ...(process.env.CORS_ORIGIN || '').split(','),
+  ]
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
   app.enableCors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps or curl)
       if (!origin) return callback(null, true);
-      
-      if (allowedOrigins.some(allowed => origin.startsWith(allowed))) {
+
+      if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error('Not allowed by CORS'));
+        callback(null, false);
       }
     },
     credentials: true,
