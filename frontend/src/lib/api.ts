@@ -1,10 +1,27 @@
 import axios from 'axios';
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL;
+const PRODUCTION_API_URL = 'https://pos-backend-iota.vercel.app/api';
+const LOCAL_API_URL = 'http://localhost:3001/api';
+
+function resolveApiUrl() {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return LOCAL_API_URL;
+    }
+    return PRODUCTION_API_URL;
+  }
+
+  const configured = process.env.NEXT_PUBLIC_API_URL;
+  if (configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')) {
+    return configured;
+  }
+
+  return process.env.NODE_ENV === 'production' ? PRODUCTION_API_URL : LOCAL_API_URL;
+}
 
 export const api = axios.create({
-  baseURL: API_URL,
+  baseURL: resolveApiUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
